@@ -1,0 +1,19 @@
+<mjml>
+  <mj-body>
+    <mj-section background-color="#ffffff">
+      <mj-column>
+        <mj-image width="80px" src="https://yourdomain.com/logo.png"></mj-image>
+        <mj-text font-size="22px" font-weight="bold" align="center">
+          Welcome to Our Platform 🎉
+        </mj-text>
+        <mj-text align="center">
+          Hi {{username}}, we're excited to have you on board!  
+          Start exploring and enjoy your journey with us 🚀
+        </mj-text>
+        <mj-button href="https://yourdomain.com" background-color="#28a745" color="white">
+          Get Started
+        </mj-button>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>
