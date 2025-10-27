@@ -1,40 +1,37 @@
-import fs from 'fs'
-import path from "path";
-import mjml2html from 'mjml'
+import fs from 'fs';
+import path from 'path';
+import mjml2html from 'mjml';
 
-const ALLOWED_KEYS = ["username", "resetLink", "otpCode"];
+const ALLOWED_KEYS = ['username', 'resetLink', 'otpCode'];
 
-export function ComplieEmail(TemplateName, variables) {
+export function compileEmail(templateName, variables) {
+  const templatePath = path.join(
+    process.cwd(),
+    'src',
+    'Emails',
+    'Templates',
+    `${templateName}.mjml`
+  );
 
-    const FileName = path.join(
-        process.cwd(),
-        "auth-service",
-        "src",
-        "Emails",
-        "Templates",
-        `${TemplateName}.mjml`
-    )
+  if (!fs.existsSync(templatePath)) {
+    throw new Error(`Template "${templateName}" not found at ${templatePath}`);
+  }
 
-    if (!fs.existsSync(templatePath)) {
-        throw new Error(`Template "${templateName}" not found at ${templatePath}`);
+  let mjmlContent = fs.readFileSync(templatePath, 'utf-8');
+
+  Object.keys(variables).forEach((key) => {
+    if (!ALLOWED_KEYS.includes(key)) {
+      throw new Error(`Non-supported key: ${key}`);
     }
+    const regex = new RegExp(`{{${key}}}`, 'g');
+    mjmlContent = mjmlContent.replace(regex, variables[key]);
+  });
 
-    let mjmlContent = fs.readFileSync(FileName, "utf-8")
+  const result = mjml2html(mjmlContent);
 
-    Object.keys(variables).forEach((key) => {
-        if (!ALLOWED_KEYS.includes(key)) {
-            throw new Error('non supported key')
-        }
-        const regex = new RegExp(`{{${key}}}`, "g");
-        mjmlContent = mjmlContent.replace(regex, variables[key])
-    })
+  if (result.errors && result.errors.length > 0) {
+    console.error('MJML Compilation Errors:', result.errors);
+  }
 
-    let { html, error } = mjml2html(mjmlContent)
-
-    if (errors && errors.length > 0) {
-        console.error("MJML Compilation Errors:", errors);
-    }
-
-    return html
-
+  return result.html;
 }

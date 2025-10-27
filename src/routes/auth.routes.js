@@ -1,38 +1,35 @@
-import { Router } from "express";
-import { 
-  SignUp, 
-  logIn, 
-  logOut, 
-  verifyOtp, 
-  resendOtp, 
-  ResetPassword, 
-  passwordChange, 
-  refreshAccessToken 
-} from "../controllers/auth.controller.js";
-import { authenticateUser } from "../middleware/authenticateUser.js";
-import { authorizeRoles } from "../middleware/authorizeRoles.js";
+import { Router } from 'express';
+import {
+  SignUp,
+  logIn,
+  logOut,
+  verifyOtp,
+  resendOtp,
+  ResetPassword,
+  passwordChange,
+  refreshAccessToken,
+} from '../Controllers/auth.controllers.js';
+import { authenticateUser } from '../Middlewares/isAuth.js';
+import { authorizeRoles } from '../Middlewares/authRole.js';
 
 const router = Router();
 
-// Public routes
-router.post("/signup", SignUp);
-router.post("/login", logIn);
-router.post("/verify-otp/:id", verifyOtp);
-router.post("/resend-otp/:id/:typeOfEmail", resendOtp);
-router.post("/reset-password", ResetPassword);
-router.post("/password-change", passwordChange);
-router.post("/refresh-token", refreshAccessToken);
+router.post('/signup', SignUp);
+router.post('/login', logIn);
+router.post('/verify-otp/:id', verifyOtp);
+router.post('/resend-otp/:id/:typeOfEmail', resendOtp);
+router.post('/reset-password', ResetPassword);
+router.post('/password-change', passwordChange);
+router.post('/refresh-token', refreshAccessToken);
 
-// Protected routes
-router.post("/logout", authenticateUser, logOut);
+router.post('/logout', authenticateUser, logOut);
 
-// Example protected route for specific roles
 router.get(
-  "/admin-only",
+  '/admin-only',
   authenticateUser,
-  authorizeRoles("admin"),
+  authorizeRoles('admin'),
   (req, res) => {
-    res.json({ msg: "Hello Admin" });
+    res.json({ msg: 'Hello Admin' });
   }
 );
 

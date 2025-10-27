@@ -1,6 +1,6 @@
-import User from '../Model/users.ts'
-import { sendOTP, sendResetPassword, SetCookie } from '../utlis/helper.ts'
-import redis from '../libs/redis.ts'
+import User from '../Model/users.js'
+import { sendOTP, sendResetPassword, SetCookie } from '../utlis/helper.js'
+import redis from '../libs/redis.js'
 import jwt from "jsonwebtoken";
 
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

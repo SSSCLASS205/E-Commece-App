@@ -1,5 +1,5 @@
-import { Schema, model, Document } from "mongoose";
-import bcrypt from "bcrypt";
+import { Schema, model } from 'mongoose';
+import bcrypt from 'bcrypt';
 
 const UserSchema = new Schema(
   {
@@ -22,16 +22,16 @@ const UserSchema = new Schema(
     },
     role: {
       type: String,
-      enum: ["buyer", "seller", "admin"],
-      default: "buyer",
+      enum: ['buyer', 'seller', 'admin'],
+      default: 'buyer',
     },
     avatar: {
       type: String,
       default: null,
-    }, 
-    birthDate: { 
-      type: Date, 
-      required: true 
+    },
+    birthDate: {
+      type: Date,
+      required: true,
     },
     isEmailVerified: {
       type: Boolean,
@@ -41,18 +41,20 @@ const UserSchema = new Schema(
   { timestamps: true }
 );
 
+UserSchema.pre('save', async function (next) {
+  if (!this.isModified('password')) return next();
+  
+  try {
+    const salt = await bcrypt.genSalt(10);
+    this.password = await bcrypt.hash(this.password, salt);
+    next();
+  } catch (err) {
+    next(err);
+  }
+});
 
-UserSchema.pre('save', async function(this) {
-  if(!this.isModfied('password')) next()
-  const salt = bcrypt.genSalt(10);
-  this.password = await bcrypt.hash(this.password, salt);
-  next();
-})
-
-UserSchema.methods.comparePassword = async function (
-  candidatePassword
-) {
+UserSchema.methods.comparePassword = async function (candidatePassword) {
   return bcrypt.compare(candidatePassword, this.password);
 };
 
-export const User = model("User", UserSchema);
+export default model('User', UserSchema);

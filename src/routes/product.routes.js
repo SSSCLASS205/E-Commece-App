@@ -1,20 +1,15 @@
-// routes/product.routes.js
-const express = require("express");
+import express from "express";
+import productController from "../Controllers/product.controllers.js";
+import { authenticateUser, authorizeRoles } from "../middlewares/auth";
+
 const router = express.Router();
-const productController = require("../controllers/productController");
-const { authenticateUser, authorizeRoles } = require("../middlewares/auth");
 
-// -----------------------
-// PUBLIC ROUTES
-// -----------------------
-router.get("/", productController.getAllProducts); // GET all products with filters/pagination
-router.get("/featured", productController.getFeaturedProducts); // GET featured products (cached)
-router.get("/category/:category", productController.getProductsByCategory); // GET products by category
-router.get("/:id", productController.getProduct); // GET single product
+router.get("/", productController.getAllProducts); 
+router.get("/featured", productController.getFeaturedProducts);
+router.get("/category/:category", productController.getProductsByCategory); 
+router.get("/:id", productController.getProduct);
 
-// -----------------------
-// PROTECTED ROUTES (admin/seller)
-// -----------------------
+
 router.post(
     "/",
     authenticateUser,
@@ -43,5 +38,4 @@ router.patch(
     productController.setFeaturedProduct
 );
 
-module.exports = router;
-    
+export default router;

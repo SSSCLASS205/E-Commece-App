@@ -1,24 +1,22 @@
-import express from "express";
+import express from 'express';
 import {
-    createCoupon,
-    getCoupons,
-    getCoupon,
-    updateCoupon,
-    deleteCoupon,
-    applyCoupon
-} from "../Controllers/couponController.js";
-import { authMiddleware } from "../Middleware/authMiddleware.js";
+  createCoupon,
+  getCoupons,
+  getCoupon,
+  updateCoupon,
+  deleteCoupon,
+  applyCoupon,
+} from '../Controllers/coupon.controllers.js';
+import { authenticateUser } from '../Middlewares/isAuth.js';
 
 const router = express.Router();
 
-// CRUD
-router.post("/", authMiddleware, createCoupon);
-router.get("/", getCoupons);
-router.get("/:id", getCoupon);
-router.put("/:id", authMiddleware, updateCoupon);
-router.delete("/:id", authMiddleware, deleteCoupon);
+router.post('/', authenticateUser, createCoupon);
+router.get('/', getCoupons);
+router.get('/:id', getCoupon);
+router.put('/:id', authenticateUser, updateCoupon);
+router.delete('/:id', authenticateUser, deleteCoupon);
 
-// Apply coupon
-router.post("/apply", authMiddleware, applyCoupon);
+router.post('/apply', authenticateUser, applyCoupon);
 
 export default router;

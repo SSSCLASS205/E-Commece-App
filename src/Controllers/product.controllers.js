@@ -1,11 +1,8 @@
-// controllers/productController.js
-const Product = require("../models/Product");
-const redis = require("../config/redis");
-const cloudinary = require('../libs/cloudinary');
+import Product from '../Models/Product.js';
+import redis from '../libs/redis.js';
+import cloudinary from '../libs/cloudinary.js';
 
-// -----------------------
-// CREATE PRODUCT
-// -----------------------
+
 const createProduct = async (req, res) => {
   try {
     const { name, description, price, stock, category, tags, images } = req.body;
@@ -40,9 +37,6 @@ const createProduct = async (req, res) => {
   }
 };
 
-// -----------------------
-// GET ALL PRODUCTS WITH PAGINATION, SEARCH, SORT, TAGS, STOCK
-// -----------------------
 const getAllProducts = async (req, res) => {
   try {
     let page = parseInt(req.query.page) || 1;
@@ -72,9 +66,7 @@ const getAllProducts = async (req, res) => {
   }
 };
 
-// -----------------------
-// GET SINGLE PRODUCT
-// -----------------------
+
 const getProduct = async (req, res) => {
   try {
     const { id } = req.params;
@@ -86,9 +78,7 @@ const getProduct = async (req, res) => {
   }
 };
 
-// -----------------------
-// UPDATE PRODUCT
-// -----------------------
+
 const updateProduct = async (req, res) => {
   try {
     const { id } = req.params;
@@ -116,23 +106,19 @@ const updateProduct = async (req, res) => {
   }
 };
 
-// -----------------------
-// DELETE PRODUCT
-// -----------------------
+
 const deleteProduct = async (req, res) => {
   try {
     const { id } = req.params;
     const product = await Product.findByIdAndDelete(id);
     if (!product) return res.status(404).json({ error: "Product not found" });
 
-    // Remove images from Cloudinary
     if (product.images && product.images.length) {
       for (const publicId of product.images) {
         await cloudinary.uploader.destroy(publicId);
       }
     }
 
-    // If featured, update cache
     if (product.isFeatured) {
       const featuredProducts = await Product.find({ isFeatured: true }).sort({ updatedAt: -1 });
       await redis.set("featured_products", JSON.stringify(featuredProducts), "EX", 3600);
@@ -144,9 +130,7 @@ const deleteProduct = async (req, res) => {
   }
 };
 
-// -----------------------
-// SET / UNSET FEATURED PRODUCT
-// -----------------------
+
 const setFeaturedProduct = async (req, res, next) => {
   try {
     const { id } = req.params;
@@ -159,7 +143,6 @@ const setFeaturedProduct = async (req, res, next) => {
     const product = await Product.findByIdAndUpdate(id, { isFeatured }, { new: true });
     if (!product) return res.status(404).json({ msg: "Product not found" });
 
-    // Update featured products cache immediately
     const featuredProducts = await Product.find({ isFeatured: true }).sort({ updatedAt: -1 });
     await redis.set("featured_products", JSON.stringify(featuredProducts), "EX", 3600);
 
@@ -169,9 +152,6 @@ const setFeaturedProduct = async (req, res, next) => {
   }
 };
 
-// -----------------------
-// GET FEATURED PRODUCTS (cached)
-// -----------------------
 const getFeaturedProducts = async (req, res, next) => {
   try {
     const cached = await redis.get("featured_products");
@@ -193,9 +173,7 @@ const getFeaturedProducts = async (req, res, next) => {
   }
 };
 
-// -----------------------
-// GET PRODUCTS BY CATEGORY (optional shortcut)
-// -----------------------
+
 const getProductsByCategory = async (req, res) => {
   try {
     const { category } = req.params;
@@ -207,7 +185,7 @@ const getProductsByCategory = async (req, res) => {
   }
 };
 
-module.exports = {
+export {
   createProduct,
   getAllProducts,
   getProduct,

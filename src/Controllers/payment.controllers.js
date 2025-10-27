@@ -1,48 +1,44 @@
-import stripe from "../libs/stripe.js";
-import Order from "../Models/Order.js";
-import { Transaction } from "../Models/Transaction.js";
+import stripe from '../libs/stripe.js';
+import Order from '../Models/Order.js';
+import { Transaction } from '../Models/Transaction.js';
+import StripePayment from '../payments/StripePayment.js';
+import PaymentGateway from '../payments/PaymentGateway.js';
+import COD from '../payments/COD.js';
 
-import StripePayment from '../payments/StripePayment.js'
-import PaymentGateway from '../payments/PaymentGateway.js'
-import COD from '../payments/COD.js'
-
-
-export const initiatePayment = async (req, res) => {
+export const initiatePayment = async (req, res, next) => {
   try {
     const { orderId, paymentMethod } = req.body;
 
     const order = await Order.findById(orderId);
-    if (!order) return res.status(404).json({ msg: "Order not found" });
-    if (order.status !== "pending")
-      return res.status(400).json({ msg: "Order not pending" });
+    if (!order) return res.status(404).json({ msg: 'Order not found' });
+    if (order.status !== 'pending')
+      return res.status(400).json({ msg: 'Order not pending' });
 
     const transaction = await Transaction.create({
       orderId: order._id,
       amount: order.total,
       method: paymentMethod,
-      status: "pending",
+      status: 'pending',
     });
 
     let payment;
     let gateway;
 
     switch (paymentMethod) {
-      case "cod":
+      case 'cod':
         payment = new COD(order, transaction);
         gateway = new PaymentGateway(payment);
         await gateway.initialize();
-        return res.json({ msg: "Order placed with Cash on Delivery" });
+        return res.json({ msg: 'Order placed with Cash on Delivery' });
 
-      case "stripe":
+      case 'stripe':
         payment = new StripePayment(order, transaction);
         gateway = new PaymentGateway(payment);
         const session = await gateway.initialize();
-        return res
-          .status(200)
-          .json({ url: session.url, transactionId: transaction._id });
+        return res.status(200).json({ url: session.url, transactionId: transaction._id });
 
       default:
-        return res.status(400).json({ msg: "Unsupported payment method" });
+        return res.status(400).json({ msg: 'Unsupported payment method' });
     }
   } catch (err) {
     console.error(err);
@@ -51,7 +47,7 @@ export const initiatePayment = async (req, res) => {
 };
 
 export const stripeWebhook = async (req, res) => {
-  const sig = req.headers["stripe-signature"];
+  const sig = req.headers['stripe-signature'];
   let event;
 
   try {
@@ -68,38 +64,39 @@ export const stripeWebhook = async (req, res) => {
   const session = event.data.object;
 
   try {
-    if (event.type === "checkout.session.completed") {
+    if (event.type === 'checkout.session.completed') {
       const orderId = session.metadata.orderId;
       const order = await Order.findById(orderId);
       if (order) {
-        order.status = "processing";
+        order.status = 'processing';
         await order.save();
       }
 
       await Transaction.findOneAndUpdate(
-        { "meta.stripeSessionId": session.id },
-        { status: "success", processedAt: new Date() }
+        { 'meta.stripeSessionId': session.id },
+        { status: 'success', processedAt: new Date() }
       );
     }
 
     if (
-      event.type === "checkout.session.expired" ||
-      event.type === "payment_intent.payment_failed"
+      event.type === 'checkout.session.expired' ||
+      event.type === 'payment_intent.payment_failed'
     ) {
       await Transaction.findOneAndUpdate(
-        { "meta.stripeSessionId": session.id },
-        { status: "failed", processedAt: new Date() }
+        { 'meta.stripeSessionId': session.id },
+        { status: 'failed', processedAt: new Date() }
       );
 
       const orderId = session.metadata?.orderId;
       if (orderId) {
-        await Order.findByIdAndUpdate(orderId, { status: "failed" });
+        await Order.findByIdAndUpdate(orderId, { status: 'failed' });
       }
     }
 
     res.json({ received: true });
   } catch (err) {
     console.error(err);
-    res.status(500).send("Webhook handling failed");
+    res.status(500).send('Webhook handling failed');
   }
 };
+

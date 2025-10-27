@@ -9,6 +9,6 @@ export default async function connect() {
     console.log('MongoDB connected')
   } catch (err) {
     console.error('MongoDB connection error:', err.message)
-    process.exit(1) // يوقف السيرفر لو فيه مشكلة
+    process.exit(1) 
   }
 }
